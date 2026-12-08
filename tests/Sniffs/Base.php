@@ -39,7 +39,7 @@ abstract class Base extends TestCase {
       define('PHP_CODESNIFFER_CBF', FALSE);
     }
     $codeSniffer = new Runner();
-    $codeSniffer->config = new Config(array_merge(['-s'], $cliArgs));
+    $codeSniffer->config = new Config(array_merge(['-s', '-q'], $cliArgs));
 
     $codeSniffer->config->standards = [__DIR__ . '/../../PreviousNextDrupal/'];
 
