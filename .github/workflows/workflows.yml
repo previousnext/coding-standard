@@ -1,20 +1,45 @@
 name: PreviousNextDrupal CS
 on: [push]
+permissions:
+  contents: read
+
+# Each drupal/coder major is tied to a PHP_CodeSniffer major:
+# - drupal/coder 8.3.x (Drupal <= 11.4) uses squizlabs/php_codesniffer 3.x.
+# - drupal/coder 9.x (Drupal >= 11.5, 12) uses squizlabs/php_codesniffer 4.x.
+# The `--with` constraints narrow composer.json's constraints rather than
+# replacing them, so `lowest` still resolves to this project's floors.
+
 jobs:
   code-style:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: ['8.2', '8.3', '8.4']
+        php-versions: ['8.3', '8.4', '8.5', '8.6']
+        coder: ['^8.3', '^9']
+        dependency-versions: ['highest', 'lowest']
+        include:
+          - coder: '^8.3'
+            phpcs: '^3'
+          - coder: '^9'
+            phpcs: '^4'
+    name: code-style (PHP ${{ matrix.php-versions }}, coder ${{ matrix.coder }}, ${{ matrix.dependency-versions }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: "shivammathur/setup-php@v2"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-versions }}
         env:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          dependency-versions: ${{ matrix.dependency-versions }}
+          composer-options: >-
+            --with=drupal/coder:${{ matrix.coder }}
+            --with=squizlabs/php_codesniffer:${{ matrix.phpcs }}
       - name: "Run PHPCS"
         run: |
           ./bin/phpcs
@@ -22,17 +47,32 @@ jobs:
   static-analysis:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: ['8.2', '8.3', '8.4']
+        php-versions: ['8.3', '8.4', '8.5', '8.6']
+        coder: ['^8.3', '^9']
+        include:
+          - coder: '^8.3'
+            phpcs: '^3'
+          - coder: '^9'
+            phpcs: '^4'
+    name: static-analysis (PHP ${{ matrix.php-versions }}, coder ${{ matrix.coder }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: "shivammathur/setup-php@v2"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-versions }}
         env:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          dependency-versions: highest
+          composer-options: >-
+            --with=drupal/coder:${{ matrix.coder }}
+            --with=squizlabs/php_codesniffer:${{ matrix.phpcs }}
       - name: "Run PHPStan"
         run: |
           ./bin/phpstan analyse --no-progress
@@ -40,12 +80,31 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: ['8.2', '8.3', '8.4']
+        php-versions: ['8.3', '8.4', '8.5', '8.6']
+        coder: ['^8.3', '^9']
         dependency-versions: ['highest', 'lowest']
+        include:
+          - coder: '^8.3'
+            phpcs: '^3'
+          - coder: '^9'
+            phpcs: '^4'
+          # Development branches, as used by Drupal's -dev branches.
+          - php-versions: '8.6'
+            coder: '8.3.x-dev'
+            phpcs: '3.x-dev'
+            dependency-versions: 'highest'
+          - php-versions: '8.6'
+            coder: '9.x-dev'
+            phpcs: '4.x-dev'
+            dependency-versions: 'highest'
+    name: tests (PHP ${{ matrix.php-versions }}, coder ${{ matrix.coder }}, phpcs ${{ matrix.phpcs }}, ${{ matrix.dependency-versions }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: "shivammathur/setup-php@v2"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-versions }}
         env:
@@ -55,9 +114,14 @@ jobs:
       - name: Setup problem matchers for PHPUnit
         run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         with:
           dependency-versions: ${{ matrix.dependency-versions }}
+          composer-options: >-
+            --with=drupal/coder:${{ matrix.coder }}
+            --with=squizlabs/php_codesniffer:${{ matrix.phpcs }}
+      - name: "Show resolved versions"
+        run: composer show | grep -E "^(drupal/coder|squizlabs/php_codesniffer|slevomat/coding-standard|phpunit/phpunit) "
       - name: "Run tests"
         run: |
           ./bin/phpunit
