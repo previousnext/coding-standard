@@ -1,5 +1,8 @@
 name: PreviousNextDrupal CS
 on: [push]
+permissions:
+  contents: read
+
 jobs:
   code-style:
     runs-on: ubuntu-latest
