@@ -142,6 +142,7 @@ function doesAThing(array $data): int {
 
 PHPStorm can be configured with Editor -> General -> Auto Import: _Function_: `Prefer FQN`
 
+#### SlevomatCodingStandard.TypeHints.ClassConstantTypeHint
 #### SlevomatCodingStandard.TypeHints.DeclareStrictTypes
 #### SlevomatCodingStandard.TypeHints.ReturnTypeHint
 #### SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing

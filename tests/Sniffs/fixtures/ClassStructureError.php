@@ -40,11 +40,11 @@ final class ClassStructureError {
 
   public $delta = NULL;
 
-  protected const CHARLIE = 'charlie';
+  protected const string CHARLIE = 'charlie';
 
-  private const BRAVO = 'bravo';
+  private const string BRAVO = 'bravo';
 
-  public const ALPHA = 'alpha';
+  public const string ALPHA = 'alpha';
 
   use Foo;
 
