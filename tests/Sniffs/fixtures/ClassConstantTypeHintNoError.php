@@ -13,11 +13,6 @@ final class ClassConstantTypeHintNoError {
 
   public const int BRAVO = 1;
 
-  /**
-   * A constant with a description.
-   *
-   * @var list<string>
-   */
   public const array CHARLIE = ['charlie'];
 
 }
