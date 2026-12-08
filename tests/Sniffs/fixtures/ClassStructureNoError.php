@@ -11,9 +11,9 @@ final class ClassStructureNoError {
 
   use Foo;
 
-  public const ALPHA = 'alpha';
-  private const BRAVO = 'bravo';
-  protected const CHARLIE = 'charlie';
+  public const string ALPHA = 'alpha';
+  private const string BRAVO = 'bravo';
+  protected const string CHARLIE = 'charlie';
 
   public $delta = NULL;
   private $foxtrot = NULL;
