@@ -10,14 +10,14 @@ jobs:
       matrix:
         php-versions: ['8.2', '8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: "shivammathur/setup-php@v2"
         with:
           php-version: ${{ matrix.php-versions }}
         env:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: "ramsey/composer-install@v4"
       - name: "Run PHPCS"
         run: |
           ./bin/phpcs
@@ -28,14 +28,14 @@ jobs:
       matrix:
         php-versions: ['8.2', '8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: "shivammathur/setup-php@v2"
         with:
           php-version: ${{ matrix.php-versions }}
         env:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: "ramsey/composer-install@v4"
       - name: "Run PHPStan"
         run: |
           ./bin/phpstan analyse --no-progress
@@ -47,7 +47,7 @@ jobs:
         php-versions: ['8.2', '8.3', '8.4', '8.5']
         dependency-versions: ['highest', 'lowest']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: "shivammathur/setup-php@v2"
         with:
           php-version: ${{ matrix.php-versions }}
@@ -58,7 +58,7 @@ jobs:
       - name: Setup problem matchers for PHPUnit
         run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
       - name: "Install dependencies"
-        uses: "ramsey/composer-install@v2"
+        uses: "ramsey/composer-install@v4"
         with:
           dependency-versions: ${{ matrix.dependency-versions }}
       - name: "Run tests"
